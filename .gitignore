@@ -1,0 +1,11 @@
+/Slot Machine/
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/.vs/
+*.csproj
+*.sln*
+*.log
+/.venv/
