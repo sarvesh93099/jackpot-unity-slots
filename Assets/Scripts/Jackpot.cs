@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class Jackpot : MonoBehaviour
 {
-    private readonly int[] bets = { 1, 5, 10 };
+    private const int MaxBet = 10;
     private readonly Texture2D[] symbols = new Texture2D[4];
     private readonly ReelMotion[] reels = new ReelMotion[3];
     private Texture2D background, cabinet, glass, lever, panel, left, right;
@@ -33,7 +33,7 @@ public sealed class Jackpot : MonoBehaviour
     {
         round = new SlotRound(() => Random.Range(0, SlotRound.Symbols));
         for (int i = 0; i < reels.Length; i++) reels[i] = new ReelMotion(round.Stop(i));
-        bet = 0;
+        bet = 1;
         message = "Match all three on the center line";
     }
 
@@ -41,7 +41,7 @@ public sealed class Jackpot : MonoBehaviour
     {
         if (round.Running) return;
         if (round.Credits == 0) { ResetGame(); return; }
-        if (!round.Begin(bets[bet])) return;
+        if (!round.Begin(bet)) return;
         start = Time.unscaledTime;
         for (int i = 0; i < reels.Length; i++) reels[i].Start(i, round.Stop(i));
         message = "Good luck!";
@@ -57,7 +57,7 @@ public sealed class Jackpot : MonoBehaviour
         finish = Time.unscaledTime;
         message = round.Award > 0 ? "WIN   +" + round.Award + "   CREDITS" :
             round.Credits == 0 ? "Out of credits" : "No match • Try again";
-        while (bet > 0 && bets[bet] > round.Credits) bet--;
+        bet = Mathf.Clamp(bet, 1, Mathf.Max(1, round.Credits));
     }
 
     private void Text(Rect rect, string value, int size, Color color)
@@ -131,7 +131,7 @@ public sealed class Jackpot : MonoBehaviour
         Text(new Rect(786, 262, 200, 68), round.Credits.ToString(), 38, Gold);
         GUI.DrawTexture(new Rect(119, 550, 586, 170), panel);
         Text(new Rect(215, 590, 125, 32), "BET", 17, Lilac);
-        Text(new Rect(215, 620, 125, 53), bets[bet].ToString(), 31, Color.white);
+        Text(new Rect(215, 620, 125, 53), bet.ToString(), 31, Color.white);
         GUI.enabled = !round.Running && round.Credits > 0;
         Arrow(183, left, -1);
         Arrow(322, right, 1);
@@ -150,8 +150,7 @@ public sealed class Jackpot : MonoBehaviour
         GUI.DrawTextureWithTexCoords(rect, texture, new Rect(0, .75f, 1, .25f));
         if (GUI.Button(rect, "", GUIStyle.none))
         {
-            do bet = (bet + step + bets.Length) % bets.Length;
-            while (bets[bet] > round.Credits);
+            bet = Mathf.Clamp(bet + step, 1, Mathf.Min(MaxBet, round.Credits));
         }
     }
 }

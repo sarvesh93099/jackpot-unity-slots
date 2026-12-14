@@ -16,7 +16,7 @@ Open [localhost on port 8000](http://127.0.0.1:8000/) in a WebGL 2 browser. The 
 
 ## Controls and payouts
 
-Start with 100 credits. Use the arrows to select a bet of 1, 5 or 10. Click **SPIN**, click the red lever or press **Space**. Only the symbols between the two gold lines count. A pair pays zero.
+Start with 100 credits. Use the arrows to adjust the bet one credit at a time from 1 to 10. Click **SPIN**, click the red lever or press **Space**. Only the symbols between the two gold lines count. A pair pays zero.
 
 | Three matching symbols | Gross award at bet 1 | Bet 5 | Bet 10 |
 | --- | ---: | ---: | ---: |
@@ -25,7 +25,7 @@ Start with 100 credits. Use the arrows to select a bet of 1, 5 or 10. Click **SP
 | Bell | 10 | 50 | 100 |
 | Cherries | 6 | 30 | 60 |
 
-The game deducts the wager once at spin start and adds the gross award after the last stop. The arrows skip bets above the available balance. **Replay** restores 100 credits at zero.
+The game deducts the wager once at spin start and adds the gross award after the last stop. The arrows stop at 1 and at the lower of 10 or your available balance. **Replay** restores 100 credits at zero.
 
 ## Design and implementation
 
