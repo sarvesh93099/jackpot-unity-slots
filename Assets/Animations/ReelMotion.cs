@@ -30,10 +30,16 @@ public sealed class ReelMotion
 
         // Integrate a trapezoidal velocity curve, then settle a small overshoot.
         float t = elapsed / duration;
-        float travel = t < .15f ? t * t / .3f :
-            t < .55f ? t - .075f : .7f - (.85f - t) * (.85f - t) / .6f;
-        Position = origin + (distance + .09f) * travel / .625f;
-        if (t >= .85f)
+        if (t < .85f)
+        {
+            // The area under the ramp, cruise and braking phases is
+            // .15/2 + .40 + .30/2. Both joins must preserve velocity and position.
+            const float area = .625f;
+            float travel = t < .15f ? t * t / .3f :
+                t < .55f ? t - .075f : area - (.85f - t) * (.85f - t) / .6f;
+            Position = origin + (distance + .09f) * travel / area;
+        }
+        else
             Position = origin + distance + Mathf.SmoothStep(.09f, 0, (t - .85f) / .15f);
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
@@ -13,27 +12,74 @@ public static class SlotBuild
     [MenuItem("Slots/Verify rounds")]
     public static void Verify()
     {
+        VerifyMotion();
         int[] prizes = { 30, 6, 10, 14 };
+        for (int bet = 1; bet <= 10; bet++)
         for (int n = 0; n < 64; n++)
         {
             int[] stops = { n / 16, n / 4 % 4, n % 4 };
             int cursor = 0;
             var round = new SlotRound(() => stops[cursor++]);
-            if (round.Begin(101) || round.Begin(0) || !round.Begin(5) || round.Begin(5))
+            round.SelectBet(bet);
+            round.SelectBet(0);
+            round.SelectBet(11);
+            if (round.Bet != bet || !round.Begin() || round.Begin() || round.Credits != 100 - bet)
                 throw new Exception("Wager validation failed");
+            round.SelectBet(bet == 1 ? 2 : 1);
+            if (round.Bet != bet) throw new Exception("Bet changed during a spin");
             for (int i = 0; i < 3; i++)
             {
                 var reel = new ReelMotion(3);
                 reel.Start(i, round.Stop(i));
+                reel.Sample(.8f);
+                if (!reel.Moving) throw new Exception("Premature stop");
                 reel.Sample(3);
                 if (reel.Position != stops[i] || reel.Moving) throw new Exception("Incorrect stop");
             }
             round.Settle();
             round.Settle();
-            int expected = n % 21 == 0 ? 5 * prizes[stops[0]] : 0;
-            if (round.Credits != 95 + expected) throw new Exception("Incorrect payout " + n);
+            // Equal base-four digits give 000, 111, 222, 333 (decimal 0, 21, 42, 63).
+            int expected = n % 21 == 0 ? bet * prizes[stops[0]] : 0;
+            if (round.Credits != 100 - bet + expected || round.Award != expected ||
+                round.LastWin != expected || round.BestWin != expected || round.Spins != 1 || round.LastBet != bet ||
+                round.Payout(stops[0]) != bet * prizes[stops[0]])
+                throw new Exception($"Incorrect payout for triple {n}, bet {bet}");
         }
-        Debug.Log("Verified all 64 outcomes");
+        int draw = 0;
+        var balance = new SlotRound(() => draw++ % 4);
+        balance.SelectBet(9);
+        for (int i = 0; i < 11; i++)
+        {
+            if (!balance.Begin()) throw new Exception("Affordable wager rejected");
+            balance.Settle();
+        }
+        balance.SelectBet(2);
+        if (balance.Credits != 1 || balance.Bet != 1 || !balance.Begin())
+            throw new Exception("Low balance limit failed");
+        balance.Settle();
+        if (balance.Credits != 0 || balance.Begin()) throw new Exception("Empty balance accepted");
+        Debug.Log("Verified all 640 combinations of bets and stops, spin locks and balance limits");
+    }
+
+    private static void VerifyMotion()
+    {
+        for (int index = 0; index < SlotRound.Reels; index++)
+        for (int start = 0; start < SlotRound.Symbols; start++)
+        for (int end = 0; end < SlotRound.Symbols; end++)
+        {
+            var reel = new ReelMotion(start);
+            reel.Start(index, end);
+            for (int frame = 1; frame <= 144 && reel.Moving; frame++)
+            {
+                float previous = reel.Position;
+                reel.Sample(frame / 60f);
+                // At rest Position wraps to the displayed symbol index.
+                if (reel.Moving && Mathf.Abs(previous - reel.Position) > .32f)
+                    throw new Exception($"Discontinuous reel {index} at frame {frame}");
+            }
+            if (reel.Moving || reel.Position != end) throw new Exception("Reel did not settle");
+        }
+        Debug.Log("Verified 48 reel paths at 60 Hz");
     }
 
     public static void Create()
@@ -46,10 +92,9 @@ public static class SlotBuild
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         PlayerSettings.productName = "Jackpot";
         PlayerSettings.companyName = "Slot Arcade";
-        PlayerSettings.defaultWebScreenWidth = 1140;
+        PlayerSettings.defaultWebScreenWidth = 1440;
         PlayerSettings.defaultWebScreenHeight = 760;
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
-        PlayerSettings.WebGL.template = "APPLICATION:Minimal";
         AssetDatabase.SaveAssets();
         Build();
     }
@@ -58,12 +103,10 @@ public static class SlotBuild
     public static void Build()
     {
         Verify();
+        PlayerSettings.WebGL.template = "PROJECT:Jackpot";
+        AssetDatabase.SaveAssets();
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/WebGL",
             BuildTarget.WebGL, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("WebGL build failed");
-        // The built-in Minimal template gives desktop canvases fixed pixel dimensions.
-        const string page = "Build/WebGL/index.html";
-        const string css = "<style>body{overflow:hidden;background:#100929}#unity-canvas{display:block;width:100vw!important;height:100vh!important}</style>";
-        File.WriteAllText(page, File.ReadAllText(page).Replace("</head>", css + "</head>"));
     }
 }
