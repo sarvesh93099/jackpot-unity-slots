@@ -16,29 +16,45 @@ Open [localhost on port 8000](http://127.0.0.1:8000/) in a WebGL 2 browser. The 
 
 ## Controls and payouts
 
-Start with 100 credits. Use the arrows to adjust the bet one credit at a time from 1 to 10. Click **SPIN**, click the red lever or press **Space**. Only the symbols between the two gold lines count. A pair pays zero.
+Start with **100 demo credits**. Only the three symbols between the gold lines count. All three must match. A single seven, a pair or a match outside the center line pays zero.
 
-| Three matching symbols | Gross award at bet 1 | Bet 5 | Bet 10 |
-| --- | ---: | ---: | ---: |
-| Seven | 30 | 150 | 300 |
-| BAR | 14 | 70 | 140 |
-| Bell | 10 | 50 | 100 |
-| Cherries | 6 | 30 | 60 |
+| Control | Action |
+| --- | --- |
+| **−** and **+** or left and right arrow keys | Change the bet by one credit, from 1 to 10, up to the available balance. |
+| **Max Bet** | Select the largest affordable bet. Spin separately when ready. |
+| **Spin**, the red lever or **Space** | Start one round. The wager and outcome are locked until the last reel stops. |
+| **Sound** or **M** | Toggle the lever, reel stops and win jingles. |
+| **Turbo** or **T** | Switch between 2.2 and 1.1 seconds per spin while idle. |
+| **Replay** at zero balance | Reset the balance to 100 and start a new session. |
 
-The game deducts the wager once at spin start and adds the gross award after the last stop. The arrows stop at 1 and at the lower of 10 or your available balance. **Replay** restores 100 credits at zero.
+The pay table shows **gross credits awarded** at the selected bet. Each bet is deducted once when the spin starts. For example, starting with 100 and betting 2 leaves 98 during the spin. A 7–7–7 result adds 60 for a final balance of **158**.
+
+| Center line | Multiplier | Bet 1 | Bet 2 | Bet 5 | Bet 10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7 · 7 · 7 | 30× | 30 | 60 | 150 | 300 |
+| BAR · BAR · BAR | 14× | 14 | 28 | 70 | 140 |
+| Bell · Bell · Bell | 10× | 10 | 20 | 50 | 100 |
+| Cherries · Cherries · Cherries | 6× | 6 | 12 | 30 | 60 |
+
+## Arcade features
+
+The winning row lights up and the symbols pulse while coins arc past the reels. Three sevens trigger a longer fanfare and extra coins. These effects and Turbo leave every outcome and award unchanged. The demo balance panel tracks the most recent win, best win and completed spins for the current session.
+
+[See a three-cherry win](Docs/win.png) · [View the portrait layout](Docs/portrait.png)
 
 ## Design and implementation
 
-The supplied animation inspired the single center payline and staggered stops. The extra touches are an animated lever, a small settling bounce and pulsing winning symbols. There are no wilds or substitute symbols.
+The supplied animation inspired the single center payline and staggered stops. Both landscape and portrait layouts keep all four winning triples visible while the player adjusts the bet.
 
 - `Assets/Scripts/SlotRound.cs` owns the balance, three draws, payout and spin lock. The game supplies Unity's integer Random.Range with bounds 0 inclusive and 4 exclusive. Each draw has the same four choices, independent of the bet and previous wins. This is simulation-grade pseudorandomness.
 - Four of the 64 equally likely triples pay, giving a 6.25% win probability. The theoretical gross return is (30 + 14 + 10 + 6) / 64 = 93.75% of wagers over many spins.
 - `Assets/Animations/ReelMotion.cs` maps elapsed time to reel position. Each reel accelerates, cruises, slows and settles on its preselected symbol. Frame rate cannot change the result.
-- `Assets/Scripts/Jackpot.cs` draws the supplied cabinet layers and clipped symbols at a shared scale. The scene uses the prefab in `Assets/Prefabs`. Artwork lives in `Assets/UI/Resources`.
+- `Assets/Scripts/Jackpot.cs` coordinates input, reel stops and sound cues. `SlotDisplay` handles layout and controls. `CabinetView` draws the cabinet and clipped symbols. The scene uses the prefab in `Assets/Prefabs`. The supplied artwork stays in `Assets/UI/Resources`.
+- `Assets/Sounds` contains the original arcade effects. The optional `Tools/make_sounds.py` script regenerates them with Python's standard library.
 
 ## Open, verify and rebuild
 
 1. Install Unity 6000.7.0f1 with Web Build Support. Add the repository root in Unity Hub.
 2. Open `Assets/Scenes/Jackpot.unity` and press Play.
-3. Run **Slots → Verify rounds**. The editor checks every triple, final reel positions, invalid wagers, repeated spin attempts and double settlement.
+3. Run **Slots → Verify rounds**. The editor checks 64 triples at each of 10 bets, all 48 reel paths, invalid wagers, repeated spin attempts, double settlement and low balances.
 4. Switch the active build profile to Web and select **Slots → Build WebGL**. This repeats verification and writes an uncompressed build to `Build/WebGL` for ordinary static HTTP hosting.
