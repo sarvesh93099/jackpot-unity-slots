@@ -2,6 +2,8 @@
 
 A three-reel arcade game built with Unity 6000.7.0f1 using the supplied Slot Machine artwork. All credits are fictional.
 
+![Jackpot game with center payline and payout table](gameplay.png)
+
 ## Play the WebGL build
 
 Clone or download and extract the repository. With Python 3 installed, run this from the project root.
