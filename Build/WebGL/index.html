@@ -1,45 +1,69 @@
-<!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Jackpot</title>
-  <style>body{overflow:hidden;background:#100929}#unity-canvas{display:block;width:100vw!important;height:100vh!important}</style></head>
-  <body style="text-align: center; padding: 0; border: 0; margin: 0;">
-    <canvas id="unity-canvas" width="1140" height="760" tabindex="-1" style="width: 1140px; height: 760px; background: #1F1F20"></canvas>
-    <script src="Build/WebGL.loader.js"></script>
-    <script>
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-
-        var canvas = document.querySelector("#unity-canvas");
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-        canvas.style.position = "fixed";
-
-        document.body.style.textAlign = "left";
-
-      }
-
-      createUnityInstance(document.querySelector("#unity-canvas"), {
-        arguments: [],
-        dataUrl: "Build/WebGL.data",
-        frameworkUrl: "Build/WebGL.framework.js",
-        codeUrl: "Build/WebGL.wasm",
-        streamingAssetsUrl: "StreamingAssets",
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jackpot | Classic three-reel demo</title>
+  <style>
+    body { margin:0; overflow:hidden; background:#100929; color:#f9f4ff; font:16px system-ui,sans-serif }
+    canvas { width:100vw; height:100vh; display:block; outline:none; touch-action:none }
+    #loading { position:fixed; inset:0; display:grid; place-items:center; text-align:center;
+      background:radial-gradient(ellipse at top, #3b2c8e, #100929 72%) }
+    h1 { margin:0; font-size:clamp(42px,8vw,82px); color:#ffd152; letter-spacing:.04em; text-shadow:0 4px #b34719 }
+    section { max-width:88vw }
+    progress { width:min(320px,80vw); height:13px; accent-color:#ffb430 }
+    p { color:#d9dbff }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="0" aria-label="Jackpot. Match three on the center line. Left and right change your bet. Space spins. M toggles sound and T toggles turbo."></canvas>
+  <div id="loading">
+    <section>
+      <h1>JACKPOT</h1>
+      <p>Match three on the center line</p>
+      <progress max="1" value="0" aria-label="Loading game"></progress>
+      <p id="status" role="status">Loading game…</p>
+    </section>
+  </div>
+  <script src="Build/WebGL.loader.js"></script>
+  <script>
+    const canvas = document.getElementById('game');
+    const loading = document.getElementById('loading');
+    const bar = document.querySelector('progress');
+    const statusLine = document.getElementById('status');
+    // This cabinet only uses single clicks. Let the browser turn taps into mouse
+    // events. Unity's raw touch callbacks can throw a WebAssembly SuspendError.
+    function useTapClicks(event) {
+      if (event.target === canvas) event.stopImmediatePropagation();
+    }
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      window.addEventListener(type, useTapClicks, {capture: true, passive: true});
+    }
+    if (location.protocol === 'file:') {
+      statusLine.textContent = 'Please serve this folder over HTTP. See the README for instructions.';
+    } else if (typeof createUnityInstance !== 'function') {
+      statusLine.textContent = 'The game loader could not start. Check the build files and reload.';
+    } else {
+      createUnityInstance(canvas, {
+        dataUrl: 'Build/WebGL.data',
+        frameworkUrl: 'Build/WebGL.framework.js',
+        codeUrl: 'Build/WebGL.wasm',
+        streamingAssetsUrl: 'StreamingAssets',
         companyName: "Slot Arcade",
         productName: "Jackpot",
         productVersion: "1.0",
-        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
-        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
-      }).then((unityInstance) => {
-      }).catch((message) => {
-        alert(message);
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      }, progress => {
+        bar.value = progress;
+        statusLine.textContent = 'Loading game ' + Math.round(progress * 100) + '%';
+      }).then(() => {
+        loading.remove();
+        canvas.focus();
+      }).catch(error => {
+        statusLine.textContent = 'The game could not start. Check WebGL support and reload.';
+        console.error(error);
       });
-    </script>
-  </body>
+    }
+  </script>
+</body>
 </html>

@@ -31,6 +31,14 @@
     const loading = document.getElementById('loading');
     const bar = document.querySelector('progress');
     const statusLine = document.getElementById('status');
+    // This cabinet only uses single clicks. Let the browser turn taps into mouse
+    // events. Unity's raw touch callbacks can throw a WebAssembly SuspendError.
+    function useTapClicks(event) {
+      if (event.target === canvas) event.stopImmediatePropagation();
+    }
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      window.addEventListener(type, useTapClicks, {capture: true, passive: true});
+    }
     if (location.protocol === 'file:') {
       statusLine.textContent = 'Please serve this folder over HTTP. See the README for instructions.';
     } else if (typeof createUnityInstance !== 'function') {
