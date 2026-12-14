@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
@@ -60,5 +61,9 @@ public static class SlotBuild
         var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/WebGL",
             BuildTarget.WebGL, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("WebGL build failed");
+        // The built-in Minimal template gives desktop canvases fixed pixel dimensions.
+        const string page = "Build/WebGL/index.html";
+        const string css = "<style>body{overflow:hidden;background:#100929}#unity-canvas{display:block;width:100vw!important;height:100vh!important}</style>";
+        File.WriteAllText(page, File.ReadAllText(page).Replace("</head>", css + "</head>"));
     }
 }
