@@ -24,6 +24,10 @@ internal sealed class CabinetView
     public void Draw()
     {
         var machine = new Rect(0, 0, 816, 624);
+        // Soft reflected light behind the cabinet.
+        for (int i = 0; i < 6; i++)
+            Fill(new Rect(116 + i * 8, 8 + i * 6, 592 - i * 16, 550 - i * 10),
+                game.Won ? new Color(.25f, 1, .8f, .035f) : new Color(.58f, .36f, 1, .055f), 170);
         GUI.DrawTexture(machine, glass);
         GUI.DrawTexture(machine, cabinet);
         DrawMarquee();
@@ -45,7 +49,8 @@ internal sealed class CabinetView
     {
         SlotRound round = game.Round;
         if (round.Running) return "Good luck!";
-        if (round.Credits == 0) return "Out of credits. Replay for 100.";
+        if (round.Credits <= 1) return "1 credit left. Replay for 100.";
+        if (game.Draft != null) return game.ValidDraft ? "Press Enter to set bet or Space to spin" : "Bet must be between 1 and " + round.BetLimit;
         if (game.Won && round.LastBet != round.Bet)
             return "Won " + round.Award + " credits on bet " + round.LastBet;
         if (game.Won) return (game.Sevens ? "JACKPOT!   +" : "WIN!   +") + round.Award + " CREDITS";
@@ -64,6 +69,7 @@ internal sealed class CabinetView
             float x = 412 + Mathf.Sin(angle) * 251;
             float y = 210 - Mathf.Cos(angle) * 180;
             bool lit = game.Won || (i + chase) % 3 == 0;
+            if (lit) Fill(new Rect(x - 17, y - 17, 34, 34), new Color(1,.65f,.16f,.11f), 17);
             if (lit) Fill(new Rect(x - 10, y - 10, 20, 20), new Color(1,.6f,.12f,.23f), 10);
             Fill(new Rect(x - 5, y - 5, 10, 10), lit ? Milk : Amber, 5);
             Fill(new Rect(x - 3, y - 4, 6, 6), lit ? Color.white : Gold, 3);
@@ -97,6 +103,13 @@ internal sealed class CabinetView
             Symbol(new Rect(54 - size / 2, 105 + offset * 96 - size / 2, size, size), symbol);
         }
         GUI.color = Color.white;
+        for (int band = 0; band < 8; band++)
+        {
+            var shade = new Color(.08f, .04f, .24f, .32f - band * .04f);
+            Fill(new Rect(0, band * 6, 108, 6), shade, 0);
+            Fill(new Rect(0, 204 - band * 6, 108, 6), shade, 0);
+        }
+        Fill(new Rect(3, 57, 102, 4), new Color(1,1,1,.32f), 2);
         GUI.EndGroup();
     }
 

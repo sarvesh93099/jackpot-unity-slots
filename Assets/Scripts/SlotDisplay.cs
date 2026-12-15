@@ -63,10 +63,10 @@ internal sealed class SlotDisplay
         GUI.BeginGroup(area);
         bool idle = !Round.Running;
         bool canRaise = idle && Round.Bet < Round.BetLimit;
-        ui.Text(new Rect(20, 18, 228, 30), "BET AMOUNT", 19, Lilac);
+        ui.Text(new Rect(20, 18, 228, 30), game.Draft == null ? "BET • TYPE A NUMBER" : game.ValidDraft ? "ENTER TO SET" : "BET 1 TO " + Round.BetLimit, 17, game.ValidDraft ? Lilac : Gold);
         Fill(new Rect(88, 51, 92, 71), Ink, 10);
-        ui.Text(new Rect(88, 51, 92, 43), Round.Bet.ToString(), 34, Milk);
-        ui.Text(new Rect(88, 90, 92, 25), Round.Bet == 1 ? "CREDIT" : "CREDITS", 15, Gold);
+        ui.Text(new Rect(88, 51, 92, 43), game.Draft ?? Round.Bet.ToString(), 34, game.Draft == null ? Milk : game.ValidDraft ? Mint : Amber);
+        ui.Text(new Rect(88, 90, 92, 25), game.Draft != null ? "ESC CANCEL" : Round.Bet == 1 ? "CREDIT" : "CREDITS", 15, Gold);
         if (ui.Button(new Rect(22, 53, 62, 73), "-", 36, idle && Round.Bet > 1))
             game.SelectBet(Round.Bet - 1);
         if (ui.Button(new Rect(184, 53, 62, 73), "+", 34, canRaise))
@@ -74,8 +74,8 @@ internal sealed class SlotDisplay
         if (ui.Button(new Rect(257, 29, 110, 96), "MAX\nBET", 23, canRaise))
             game.SelectBet(Round.BetLimit);
 
-        string action = !idle ? "SPINNING" : Round.Credits == 0 ? "REPLAY" : "SPIN";
-        if (ui.Button(new Rect(376, 25, 214, 104), action, idle ? 38 : 27, idle, true))
+        string action = !idle ? "SPINNING" : Round.Credits <= 1 ? "REPLAY" : "SPIN";
+        if (ui.Button(new Rect(376, 25, 214, 104), action, idle ? 38 : 27, idle && game.ValidDraft, true))
             game.Spin();
         GUI.EndGroup();
     }
@@ -127,8 +127,9 @@ internal sealed class SlotDisplay
         Fill(new Rect(row.x + w * .5f, y - 18, 1, 36), Violet);
         ui.Text(new Rect(row.x + w * .5f, row.y, w * .19f, row.height),
             SlotRound.Multiplier(symbol) + "x", large ? 28 : 20, Lilac);
-        ui.Coin(row.x + w * .75f, y, large ? 34 : 24);
-        ui.Text(new Rect(row.x + w * .78f, row.y, w * .19f, row.height),
+        if (Round.Payout(symbol) < 1000) ui.Coin(row.x + w * .75f, y, large ? 34 : 24);
+        float left = Round.Payout(symbol) < 1000 ? .78f : .70f;
+        ui.Text(new Rect(row.x + w * left, row.y, w * (.98f - left), row.height),
             Round.Payout(symbol).ToString(), large ? 35 : 26, Gold);
     }
 
@@ -139,11 +140,11 @@ internal sealed class SlotDisplay
         ui.Heading(area.width, "DEMO BALANCE", 23, 23);
         Fill(new Rect(23, 72, 266, 106), Ink, 14);
         BalanceReadout(156, 119);
-        Stat(26, 192, 260, "Last win", Round.LastWin);
-        Stat(26, 234, 260, "Best win", Round.BestWin);
-        Stat(26, 276, 260, "Total spins", Round.Spins);
-        Fill(new Rect(26, 326, 260, 2), Violet);
-        Settings(23, 341, 266, 49);
+        Stat(26, 181, 260, "Last win", Round.LastWin);
+        Stat(26, 216, 260, "Best win", Round.BestWin);
+        Stat(26, 251, 260, "Total spins", Round.Spins);
+        Fill(new Rect(26, 294, 260, 2), Violet);
+        Settings(23, 305, 266, 41);
         GUI.EndGroup();
     }
 
@@ -156,31 +157,33 @@ internal sealed class SlotDisplay
         Stat(262, 16, 202, "Last win", Round.LastWin);
         Stat(262, 55, 202, "Best win", Round.BestWin);
         Stat(262, 94, 202, "Total spins", Round.Spins);
-        Settings(490, 20, 194, 52);
+        Settings(490, 11, 194, 38);
         GUI.EndGroup();
     }
 
     private void BalanceReadout(float x, float y)
     {
         string amount = Round.Credits.ToString();
-        int size = amount.Length > 4 ? 36 : 47;
+        int size = Mathf.Min(47, 285 / amount.Length);
         float span = 52 + amount.Length * size * .56f;
         ui.Coin(x - span / 2 + 19, y - 7, 39);
         ui.Text(new Rect(x - span / 2 + 44, y - 42, span - 39, 68), amount, size, Gold);
         ui.Text(new Rect(x - 90, y + 20, 180, 28), Round.Credits == 1 ? "CREDIT" : "CREDITS", 17, Lilac);
     }
 
-    private void Stat(int x, int y, int width, string name, int value)
+    private void Stat(int x, int y, int width, string name, System.Numerics.BigInteger value)
     {
         var rect = new Rect(x, y, width, 40);
         ui.Text(rect, name, 21, Lilac, TextAnchor.MiddleLeft, false);
+        rect.xMin += 105;
         ui.Text(rect, value.ToString(), 24, Milk, TextAnchor.MiddleRight);
     }
 
     private void Settings(int x, int y, int width, int height)
     {
         if (ui.Switch(new Rect(x, y, width, height), "Sound", game.SoundOn, true)) game.ToggleSound();
-        if (ui.Switch(new Rect(x, y + height + 7, width, height), "Turbo", game.Turbo, !Round.Running))
+        if (ui.Switch(new Rect(x, y + height + 7, width, height), "Music", game.MusicOn, true)) game.ToggleMusic();
+        if (ui.Switch(new Rect(x, y + 2 * (height + 7), width, height), "Turbo", game.Turbo, !Round.Running))
             game.ToggleTurbo();
     }
 }

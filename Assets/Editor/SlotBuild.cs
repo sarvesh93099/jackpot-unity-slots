@@ -14,7 +14,7 @@ public static class SlotBuild
     {
         VerifyMotion();
         int[] prizes = { 30, 6, 10, 14 };
-        for (int bet = 1; bet <= 10; bet++)
+        for (int bet = 1; bet <= 99; bet++)
         for (int n = 0; n < 64; n++)
         {
             int[] stops = { n / 16, n / 4 % 4, n % 4 };
@@ -22,7 +22,8 @@ public static class SlotBuild
             var round = new SlotRound(() => stops[cursor++]);
             round.SelectBet(bet);
             round.SelectBet(0);
-            round.SelectBet(11);
+            round.SelectBet(100);
+            round.SelectBet(101);
             if (round.Bet != bet || !round.Begin() || round.Begin() || round.Credits != 100 - bet)
                 throw new Exception("Wager validation failed");
             round.SelectBet(bet == 1 ? 2 : 1);
@@ -42,7 +43,8 @@ public static class SlotBuild
             int expected = n % 21 == 0 ? bet * prizes[stops[0]] : 0;
             if (round.Credits != 100 - bet + expected || round.Award != expected ||
                 round.LastWin != expected || round.BestWin != expected || round.Spins != 1 || round.LastBet != bet ||
-                round.Payout(stops[0]) != bet * prizes[stops[0]])
+                round.Bet != Math.Min(bet, 99 - bet + expected) ||
+                round.Payout(stops[0]) != round.Bet * prizes[stops[0]])
                 throw new Exception($"Incorrect payout for triple {n}, bet {bet}");
         }
         int draw = 0;
@@ -54,11 +56,18 @@ public static class SlotBuild
             balance.Settle();
         }
         balance.SelectBet(2);
-        if (balance.Credits != 1 || balance.Bet != 1 || !balance.Begin())
+        if (balance.Credits != 1 || balance.Bet != 0 || balance.Begin())
             throw new Exception("Low balance limit failed");
-        balance.Settle();
-        if (balance.Credits != 0 || balance.Begin()) throw new Exception("Empty balance accepted");
-        Debug.Log("Verified all 640 combinations of bets and stops, spin locks and balance limits");
+        var wins = new SlotRound(() => 0);
+        for (int i = 0; i < 8; i++)
+        {
+            var stake = wins.BetLimit;
+            wins.SelectBet(stake);
+            if (!wins.Begin()) throw new Exception("Max bet rejected");
+            wins.Settle();
+            if (wins.Credits != 1 + stake * 30) throw new Exception("Large win failed");
+        }
+        Debug.Log("Verified all 6336 combinations of bets and stops, spin locks and balance limits");
     }
 
     private static void VerifyMotion()

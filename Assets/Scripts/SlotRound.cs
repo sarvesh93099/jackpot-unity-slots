@@ -1,21 +1,22 @@
 using System;
+using System.Numerics;
 
 public sealed class SlotRound
 {
     public const int Symbols = 4;
     public const int Reels = 3;
-    public const int MaxBet = 10;
+
     private readonly Func<int> draw;
     private readonly int[] stops = { 1, 0, 2 };
-    public int Credits { get; private set; } = 100;
-    public int Bet { get; private set; } = 1;
-    public int BetLimit => Math.Min(Credits, MaxBet);
+    public BigInteger Credits { get; private set; } = 100;
+    public BigInteger Bet { get; private set; } = 1;
+    public BigInteger BetLimit => Credits - 1;
     public int Spins { get; private set; }
-    public int LastBet { get; private set; }
-    public int LastWin { get; private set; }
-    public int BestWin { get; private set; }
+    public BigInteger LastBet { get; private set; }
+    public BigInteger LastWin { get; private set; }
+    public BigInteger BestWin { get; private set; }
     public bool Running { get; private set; }
-    public int Award { get; private set; }
+    public BigInteger Award { get; private set; }
     public int Stop(int reel) => stops[reel];
 
     public SlotRound(Func<int> drawSymbol) => draw = drawSymbol;
@@ -27,17 +28,17 @@ public sealed class SlotRound
         _ => throw new ArgumentOutOfRangeException(nameof(symbol))
     };
 
-    public void SelectBet(int amount)
+    public void SelectBet(BigInteger amount)
     {
         if (!Running && amount >= 1 && amount <= BetLimit) Bet = amount;
     }
 
     // The pay table and settlement must always quote the same gross award.
-    public int Payout(int symbol) => Bet * Multiplier(symbol);
+    public BigInteger Payout(int symbol) => Bet * Multiplier(symbol);
 
     public bool Begin()
     {
-        if (Running || Credits < Bet) return false;
+        if (Running || Bet < 1 || Bet > BetLimit) return false;
         Running = true;
         Credits -= Bet;
         for (int i = 0; i < Reels; i++) stops[i] = draw();
@@ -56,8 +57,8 @@ public sealed class SlotRound
         if (Award > 0)
         {
             LastWin = Award;
-            BestWin = Math.Max(BestWin, Award);
+            BestWin = BigInteger.Max(BestWin, Award);
         }
-        if (Credits > 0) Bet = Math.Min(Bet, Credits);
+        Bet = BigInteger.Min(Bet, BetLimit);
     }
 }

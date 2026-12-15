@@ -48,6 +48,9 @@ internal sealed class ArcadeSkin
         label ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = false };
         label.fontSize = size;
         label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        float width = label.CalcSize(new GUIContent(text)).x;
+        if (width > rect.width)
+            label.fontSize = Mathf.Max(1, Mathf.FloorToInt(size * rect.width / width));
         label.alignment = anchor;
         label.normal.textColor = color;
         GUI.Label(rect, text, label);
