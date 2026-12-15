@@ -49,7 +49,7 @@ internal sealed class CabinetView
     {
         SlotRound round = game.Round;
         if (round.Running) return "Good luck!";
-        if (round.Credits <= 1) return "1 credit left. Replay for 100.";
+        if (round.OutOfCredits) return "Out of credits. Replay for 100.";
         if (game.Draft != null) return game.ValidDraft ? "Press Enter to set bet or Space to spin" : "Bet must be between 1 and " + round.BetLimit;
         if (game.Won && round.LastBet != round.Bet)
             return "Won " + round.Award + " credits on bet " + round.LastBet;

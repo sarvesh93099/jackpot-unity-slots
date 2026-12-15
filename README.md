@@ -28,14 +28,14 @@ Start with **100 demo credits**. Only the three symbols between the gold lines c
 
 | Control | Action |
 | --- | --- |
-| **Number keys** | Type a whole number from 1 to one less than your balance. Enter confirms, Backspace edits, Esc cancels. Space or Spin confirms a valid entry and spins. |
+| **Number keys** | Type a whole number from 1 to your full balance. Enter confirms, Backspace edits, Esc cancels. Space or Spin confirms a valid entry and spins. |
 | **−** and **+** or left and right arrow keys | Change the selected bet by one credit. |
-| **Max Bet** | Select the balance minus one. Spin separately when ready. |
+| **Max Bet** | Select your full balance. Spin separately when ready. |
 | **Spin**, the red lever or **Space** | Start one round. The wager and outcome are locked until the last reel stops. |
 | **Sound** or **M** | Toggle the lever, reel stops and win jingles. |
 | **Music** or **N** | Toggle the original 32-second Neon Swing loop independently of effects. Music starts off. |
 | **Turbo** or **T** | Switch between 2.2 and 1.1 seconds per spin while idle. |
-| **Replay** at one credit | Reset the balance to 100 and start a new session. |
+| **Replay** at zero credits | Reset the balance to 100 and start a new session. |
 
 The pay table shows **gross credits awarded** at the selected bet. Each bet is deducted once when the spin starts. For example, starting with 100 and betting 2 leaves 98 during the spin. A 7–7–7 result adds 60 for a final balance of **158**.
 
@@ -66,5 +66,5 @@ The supplied animation inspired the single center payline and staggered stops. B
 
 1. Install Unity 6000.7.0f1 with Web Build Support. Add the repository root in Unity Hub.
 2. Open `Assets/Scenes/Jackpot.unity` and press Play.
-3. Run **Slots → Verify rounds**. The editor checks 64 triples at each of 99 starting bets, all 48 reel paths, invalid wagers, repeated spin attempts, double settlement, low balances and repeated max-bet wins.
+3. Run **Slots → Verify rounds**. The editor checks 64 triples at each of 100 starting bets, all 48 reel paths, invalid wagers, repeated spin attempts, double settlement, low balances and repeated max-bet wins.
 4. Switch the active build profile to Web and select **Slots → Build WebGL**. This repeats verification and writes an uncompressed build to `Build/WebGL` for ordinary static HTTP hosting.

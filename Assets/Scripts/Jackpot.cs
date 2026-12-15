@@ -79,7 +79,7 @@ public sealed class Jackpot : MonoBehaviour
     public void Spin()
     {
         if (Round.Running) return;
-        if (Round.Credits <= 1)
+        if (Round.OutOfCredits)
         {
             ResetGame();
             audioBank.Play(Cue.Select);

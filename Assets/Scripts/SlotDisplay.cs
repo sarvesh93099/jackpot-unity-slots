@@ -63,7 +63,7 @@ internal sealed class SlotDisplay
         GUI.BeginGroup(area);
         bool idle = !Round.Running;
         bool canRaise = idle && Round.Bet < Round.BetLimit;
-        ui.Text(new Rect(20, 18, 228, 30), game.Draft == null ? "BET • TYPE A NUMBER" : game.ValidDraft ? "ENTER TO SET" : "BET 1 TO " + Round.BetLimit, 17, game.ValidDraft ? Lilac : Gold);
+        ui.Text(new Rect(20, 18, 228, 30), game.Draft == null ? "BET â€¢ TYPE A NUMBER" : game.ValidDraft ? "ENTER TO SET" : "BET 1 TO " + Round.BetLimit, 17, game.ValidDraft ? Lilac : Gold);
         Fill(new Rect(88, 51, 92, 71), Ink, 10);
         ui.Text(new Rect(88, 51, 92, 43), game.Draft ?? Round.Bet.ToString(), 34, game.Draft == null ? Milk : game.ValidDraft ? Mint : Amber);
         ui.Text(new Rect(88, 90, 92, 25), game.Draft != null ? "ESC CANCEL" : Round.Bet == 1 ? "CREDIT" : "CREDITS", 15, Gold);
@@ -74,7 +74,7 @@ internal sealed class SlotDisplay
         if (ui.Button(new Rect(257, 29, 110, 96), "MAX\nBET", 23, canRaise))
             game.SelectBet(Round.BetLimit);
 
-        string action = !idle ? "SPINNING" : Round.Credits <= 1 ? "REPLAY" : "SPIN";
+        string action = !idle ? "SPINNING" : Round.OutOfCredits ? "REPLAY" : "SPIN";
         if (ui.Button(new Rect(376, 25, 214, 104), action, idle ? 38 : 27, idle && game.ValidDraft, true))
             game.Spin();
         GUI.EndGroup();

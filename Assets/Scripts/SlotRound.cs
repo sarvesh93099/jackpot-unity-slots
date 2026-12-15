@@ -10,7 +10,8 @@ public sealed class SlotRound
     private readonly int[] stops = { 1, 0, 2 };
     public BigInteger Credits { get; private set; } = 100;
     public BigInteger Bet { get; private set; } = 1;
-    public BigInteger BetLimit => Credits - 1;
+    public BigInteger BetLimit => Credits;
+    public bool OutOfCredits => !Running && Credits.IsZero;
     public int Spins { get; private set; }
     public BigInteger LastBet { get; private set; }
     public BigInteger LastWin { get; private set; }
