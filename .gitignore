@@ -9,3 +9,4 @@
 *.sln*
 *.log
 /.venv/
+/.vercel/

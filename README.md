@@ -14,6 +14,14 @@ python -m http.server 8000 --bind 127.0.0.1 --directory Build/WebGL
 
 Open [localhost on port 8000](http://127.0.0.1:8000/) in a WebGL 2 browser. The browser loads WebAssembly and game data over HTTP. Opening index.html directly can block those requests.
 
+## Deploy to Vercel
+
+Import the repository in Vercel, keep the root directory at `./`, select **Other** as the framework and leave build overrides off. Click **Deploy**. The root `vercel.json` publishes only the committed `Build/WebGL` folder. Unity is not required on Vercel.
+
+For a CLI deployment, run `npx vercel` from the repository root to preview, then `npx vercel --prod` to publish. Check that the game loads and completes a spin in the preview.
+
+After game changes, use **Slots → Build WebGL** and commit the updated `Build/WebGL` files before pushing to the connected branch.
+
 ## Controls and payouts
 
 Start with **100 demo credits**. Only the three symbols between the gold lines count. All three must match. A single seven, a pair or a match outside the center line pays zero.
